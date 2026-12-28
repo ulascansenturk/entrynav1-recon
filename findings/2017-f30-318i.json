@@ -1,6 +1,7 @@
 {
   "vehicle": "2017 BMW F30 318i (B38), built ~2017-04",
-  "head_unit": "HU_ENTRYNAV (EntryNav1, first generation, Magneti Marelli / Tegra)",
+  "head_unit": "HU_ENTRYNAV (EntryNav1, first generation, Magneti Marelli / NVIDIA Tegra)",
+  "branch": "130.x (BTLD 00001ABA major 130) — same branch as the F30/F48 130.x reports, not the 110.x F31 branch",
   "capture_note": "Read-only UDS over HSFZ/ENET. VIN and ECU serial redacted; model-identifying prefix kept.",
   "transport": "HSFZ over ENET, TCP 6801",
   "discovery": "gateway found via active HSFZ identification request on UDP 6811 (no unsolicited announcement; no DoIP)",
@@ -16,13 +17,13 @@
     "13400_doip": "filtered (unit speaks HSFZ, not DoIP)"
   },
   "uds_sessions": { "default": "open", "extended": "open" },
-  "security_access_0x27_requestSeed_L1": "negative, NRC 0x7F serviceNotSupportedInActiveSession, in BOTH default and extended sessions",
+  "security_access_0x27_requestSeed_L1": "negative, NRC 0x7F serviceNotSupportedInActiveSession, in BOTH default and extended sessions — matches the community finding that SecurityAccess is only offered in a privileged (Programming/Coding) session we cannot enter",
   "supported_dids": {
     "0xF190_VIN": "WBA8E310********* (redacted)",
     "0xF18A_supplier_identifier": "00 00 52",
     "0xF18C_ecu_serial": "redacted",
     "0xF150_coding_fingerprint": "0f1be0",
-    "0xF101_svk": "present, 19 components (below)"
+    "0xF101_svk": "present, 21 records (see svk below)"
   },
   "unsupported_dids": [
     "0xF197 ECU/system name",
@@ -35,26 +36,33 @@
     "0xF1A2 application data id",
     "ReadECUIdentification (0x1A) records 0x80/0x86/0x87/0x8C"
   ],
+  "key_ids": {
+    "HWEL_000019F7": "004.003.003",
+    "BTLD_00001ABA": "130.011.001",
+    "CAFD_00000DED": "003.015.037"
+  },
   "svk_components_F101": [
-    { "sgbmid": "246e82", "version": "15.01.06" },
-    { "sgbmid": "1aba82", "version": "11.01.08" },
-    { "sgbmid": "245c82", "version": "11.01.08" },
-    { "sgbmid": "245d82", "version": "11.01.08" },
-    { "sgbmid": "245e82", "version": "11.01.08" },
-    { "sgbmid": "245b82", "version": "11.01.08" },
-    { "sgbmid": "245f82", "version": "13.01.08" },
-    { "sgbmid": "246082", "version": "13.01.08" },
-    { "sgbmid": "246182", "version": "13.01.08" },
-    { "sgbmid": "246282", "version": "13.01.08" },
-    { "sgbmid": "225082", "version": "13.01.08" },
-    { "sgbmid": "225182", "version": "13.01.08" },
-    { "sgbmid": "246d82", "version": "15.01.08" },
-    { "sgbmid": "246582", "version": "15.01.08" },
-    { "sgbmid": "246682", "version": "15.01.08" },
-    { "sgbmid": "225d82", "version": "15.01.08" },
-    { "sgbmid": "225f82", "version": "15.01.08" },
-    { "sgbmid": "22c482", "version": "11.01.12" },
-    { "sgbmid": "246a82", "version": "11.03.05" }
+    { "sgbmid": "000019F7", "version": "004.003.003", "class": "07" },
+    { "sgbmid": "0000246E", "version": "130.015.001", "class": "06" },
+    { "sgbmid": "00001ABA", "version": "130.011.001", "class": "08" },
+    { "sgbmid": "0000245C", "version": "130.011.001", "class": "08" },
+    { "sgbmid": "0000245D", "version": "130.011.001", "class": "08" },
+    { "sgbmid": "0000245E", "version": "130.011.001", "class": "08" },
+    { "sgbmid": "0000245B", "version": "130.011.001", "class": "08" },
+    { "sgbmid": "0000245F", "version": "130.013.001", "class": "08" },
+    { "sgbmid": "00002460", "version": "130.013.001", "class": "08" },
+    { "sgbmid": "00002461", "version": "130.013.001", "class": "08" },
+    { "sgbmid": "00002462", "version": "130.013.001", "class": "08" },
+    { "sgbmid": "00002250", "version": "130.013.001", "class": "08" },
+    { "sgbmid": "00002251", "version": "130.013.001", "class": "08" },
+    { "sgbmid": "0000246D", "version": "130.015.001", "class": "08" },
+    { "sgbmid": "00002465", "version": "130.015.001", "class": "08" },
+    { "sgbmid": "00002466", "version": "130.015.001", "class": "08" },
+    { "sgbmid": "0000225D", "version": "130.015.001", "class": "08" },
+    { "sgbmid": "0000225F", "version": "130.015.001", "class": "08" },
+    { "sgbmid": "000022C4", "version": "130.011.001", "class": "0C" },
+    { "sgbmid": "0000246A", "version": "130.011.003", "class": "05" },
+    { "sgbmid": "00000DED", "version": "003.015.037", "class": "" }
   ],
-  "conclusion": "Complete read-only diagnostic visibility, but no lever toward code execution: SecurityAccess unsupported in any session and SSH filtered everywhere. Reproduces prior EntryNav1 research dead-ends on real F30 hardware."
+  "conclusion": "Complete read-only diagnostic visibility, no lever toward code execution: SecurityAccess unsupported in any enterable session, SSH filtered everywhere. Independently reproduces the EntryNav1 'DROP firewall / SecurityAccess closed' dead-ends on real F30 hardware, and adds a new 130.011 (BTLD) / 003.015.037 (CAFD) data point on the 130.x branch."
 }

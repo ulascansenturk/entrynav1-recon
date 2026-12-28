@@ -413,6 +413,38 @@ def ascii_of(b):
     return "".join(chr(x) if 32 <= x < 127 else "." for x in b)
 
 
+def decode_svk(hexstr):
+    """Decode a BMW SVK blob (DID 0xF101) into software components.
+    Record layout: SGBMID(4 bytes) + version(3 bytes major.minor.patch, each a
+    decimal byte) + process-class(1 byte) = 8 bytes. A leading header of variable
+    length precedes the records; every record starts with 00 00, so we find the
+    offset that yields the longest run of such records."""
+    try:
+        b = bytes.fromhex(hexstr)
+    except ValueError:
+        return []
+    best_start, best_n = 0, 0
+    for start in range(0, min(len(b), 40)):
+        n, j = 0, start
+        while j + 7 <= len(b) and b[j] == 0 and b[j + 1] == 0:
+            n += 1
+            j += 8
+        if n > best_n:
+            best_n, best_start = n, start
+    out = []
+    j = best_start
+    while j + 7 <= len(b) and b[j] == 0 and b[j + 1] == 0:
+        sgbmid = b[j:j + 4].hex().upper()
+        v = b[j + 4:j + 7]
+        out.append({
+            "sgbmid": sgbmid,
+            "version": f"{v[0]:03d}.{v[1]:03d}.{v[2]:03d}",
+            "class": f"{b[j + 7]:02X}" if j + 8 <= len(b) else "",
+        })
+        j += 8
+    return out
+
+
 def tcp_open(ip, port, timeout=0.6):
     try:
         with socket.create_connection((ip, port), timeout=timeout):
@@ -447,6 +479,13 @@ def probe_headunit(rep, client):
             print(f"    [{did:04X}] {name:26s} {ascii_of(raw)!r}")
         else:
             print(f"    [{did:04X}] {name:26s} {human}")
+    # decode the SVK software-component manifest from F101 if present
+    if "0xF101" in hu["dids"]:
+        hu["svk"] = decode_svk(hu["dids"]["0xF101"]["hex"])
+        if hu["svk"]:
+            print("    SVK components (SGBMID  version  class):")
+            for c in hu["svk"]:
+                print(f"      {c['sgbmid']}  {c['version']}  {c['class']}")
     for rec, name in ECU_ID_RECORDS.items():
         ok, human = decode(client.uds(HU, bytes([SID_READ_ECU_ID, rec]), read_timeout=1.5))
         if ok:

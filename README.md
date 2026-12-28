@@ -69,10 +69,13 @@ sanitized capture from a **2017 F30 318i (HU_ENTRYNAV)**. Headlines:
 - **TCP 22 (SSH) filtered (DROP)** on the gateway and on every fixed IP the
   EntryNav2 tools probe. No network shell.
 - No DoIP (13400 filtered); the unit speaks HSFZ only.
+- **Branch 130.x**: `BTLD 00001ABA 130.011.001`, `CAFD 00000DED 003.015.037`,
+  `HWEL 000019F7 004.003.003` — a new sub-revision between the known 130.008 and
+  130.026 reports.
 - **Sparse DID support**: only `0xF190` (VIN), `0xF18A` (supplier id `0x0052`),
-  `0xF18C` (serial), `0xF150` (coding), `0xF101` (SVK) respond. `0xF197` (system
-  name), the part/version numbers, and `0x1A` records are all negative. EntryNav2
-  supports the full F1xx set, so the sparse set is itself an EntryNav1 fingerprint.
+  `0xF18C` (serial), `0xF150` (coding), `0xF101` (SVK — 21 records, decoded by the
+  tool) respond. `0xF197` (system name), the part/version numbers, and `0x1A`
+  records are all negative — itself an EntryNav1 fingerprint.
 
 This independently reproduces, on real F30 hardware, the "DROP firewall /
 SecurityAccess not offered" dead-ends reported by prior EntryNav1 research: the
