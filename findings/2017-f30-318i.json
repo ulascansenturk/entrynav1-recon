@@ -1,0 +1,60 @@
+{
+  "vehicle": "2017 BMW F30 318i (B38), built ~2017-04",
+  "head_unit": "HU_ENTRYNAV (EntryNav1, first generation, Magneti Marelli / Tegra)",
+  "capture_note": "Read-only UDS over HSFZ/ENET. VIN and ECU serial redacted; model-identifying prefix kept.",
+  "transport": "HSFZ over ENET, TCP 6801",
+  "discovery": "gateway found via active HSFZ identification request on UDP 6811 (no unsolicited announcement; no DoIP)",
+  "gateway": {
+    "ip": "169.254.x.x (derived from gateway MAC)",
+    "mac_oui": "00:1a:37 (BMW / Harman)",
+    "diag_addr": "0x10"
+  },
+  "head_unit_ecu": { "diag_addr": "0x63" },
+  "ports": {
+    "22_ssh": "filtered (DROP) on gateway and on 169.254.1.0 / .199.99 / .199.98",
+    "6801_hsfz": "open on gateway",
+    "13400_doip": "filtered (unit speaks HSFZ, not DoIP)"
+  },
+  "uds_sessions": { "default": "open", "extended": "open" },
+  "security_access_0x27_requestSeed_L1": "negative, NRC 0x7F serviceNotSupportedInActiveSession, in BOTH default and extended sessions",
+  "supported_dids": {
+    "0xF190_VIN": "WBA8E310********* (redacted)",
+    "0xF18A_supplier_identifier": "00 00 52",
+    "0xF18C_ecu_serial": "redacted",
+    "0xF150_coding_fingerprint": "0f1be0",
+    "0xF101_svk": "present, 19 components (below)"
+  },
+  "unsupported_dids": [
+    "0xF197 ECU/system name",
+    "0xF187 spare part number",
+    "0xF191/0xF192/0xF193 HW numbers/versions",
+    "0xF194/0xF195 SW number/version",
+    "0xF1A0 data-set number",
+    "0xF100 BMW identification",
+    "0xF15B SW name/variant",
+    "0xF1A2 application data id",
+    "ReadECUIdentification (0x1A) records 0x80/0x86/0x87/0x8C"
+  ],
+  "svk_components_F101": [
+    { "sgbmid": "246e82", "version": "15.01.06" },
+    { "sgbmid": "1aba82", "version": "11.01.08" },
+    { "sgbmid": "245c82", "version": "11.01.08" },
+    { "sgbmid": "245d82", "version": "11.01.08" },
+    { "sgbmid": "245e82", "version": "11.01.08" },
+    { "sgbmid": "245b82", "version": "11.01.08" },
+    { "sgbmid": "245f82", "version": "13.01.08" },
+    { "sgbmid": "246082", "version": "13.01.08" },
+    { "sgbmid": "246182", "version": "13.01.08" },
+    { "sgbmid": "246282", "version": "13.01.08" },
+    { "sgbmid": "225082", "version": "13.01.08" },
+    { "sgbmid": "225182", "version": "13.01.08" },
+    { "sgbmid": "246d82", "version": "15.01.08" },
+    { "sgbmid": "246582", "version": "15.01.08" },
+    { "sgbmid": "246682", "version": "15.01.08" },
+    { "sgbmid": "225d82", "version": "15.01.08" },
+    { "sgbmid": "225f82", "version": "15.01.08" },
+    { "sgbmid": "22c482", "version": "11.01.12" },
+    { "sgbmid": "246a82", "version": "11.03.05" }
+  ],
+  "conclusion": "Complete read-only diagnostic visibility, but no lever toward code execution: SecurityAccess unsupported in any session and SSH filtered everywhere. Reproduces prior EntryNav1 research dead-ends on real F30 hardware."
+}
